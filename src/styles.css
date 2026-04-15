@@ -16,9 +16,6 @@
   line-height: 1.45;
   user-select: none;
   pointer-events: auto;
-  /* Isolate from host page transforms */
-  transform: translateZ(0);
-  will-change: transform;
 }
 
 /* ══════════════════════════════════════════════════════════════

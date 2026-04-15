@@ -87,9 +87,13 @@
 
 			el.appendChild(this._panel);
 			el.appendChild(this._pill);
-			// Append to body; if body has CSS transforms (ChatGPT, Gemini),
-			// our position:fixed + translateZ(0) still escape the stacking context.
-			(document.body || document.documentElement).appendChild(el);
+
+			// ⚠️  Mount to <html>, NOT <body>.
+			// ChatGPT (and Gemini) set CSS transforms or will-change on <body>,
+			// which creates a new containing block for position:fixed children —
+			// trapping them inside the body layout and making them invisible.
+			// <html> never has transforms, so position:fixed resolves to the viewport.
+			document.documentElement.appendChild(el);
 
 			this._render();
 		}
@@ -403,6 +407,13 @@
 		// ── Tick (called every second from adapter) ────────────────
 		tick() {
 			if (!this._el) return;
+			// Auto-recover if a SPA navigated away and removed our node
+			if (!document.contains(this._el)) {
+				this._el = null;
+				this._$ = {};
+				this.mount();
+				return;
+			}
 			// Re-render live countdowns
 			const $ = this._$;
 			if ($.cacheBadge && this.cachedUntil && this.cachedUntil > Date.now()) {
