@@ -1,0 +1,148 @@
+{
+  "manifest_version": 3,
+  "name": "AI Limit Checker",
+  "version": "1.1.0",
+  "description": "Token counter, context bar, and usage tracker for Claude, ChatGPT, Grok, Gemini, and Perplexity.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{a1b2c3d4-e5f6-7890-abcd-ef1234567890}",
+      "strict_min_version": "128.0"
+    }
+  },
+  "icons": {
+    "16":  "icons/icon16.png",
+    "32":  "icons/icon32.png",
+    "48":  "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "AI Limit Checker",
+    "default_icon": {
+      "16":  "icons/icon16.png",
+      "32":  "icons/icon32.png",
+      "48":  "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["https://claude.ai/*"],
+      "js": ["src/injected/bridge-claude.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://claude.ai/*"],
+      "css": ["src/styles.css"],
+      "js": [
+        "src/core/constants.js",
+        "src/core/bridge-client.js",
+        "vendor/o200k_base.js",
+        "src/core/tokens.js",
+        "src/core/ui.js",
+        "src/adapters/claude.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://chatgpt.com/*"],
+      "js": ["src/injected/bridge-chatgpt.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://chatgpt.com/*"],
+      "css": ["src/styles.css"],
+      "js": [
+        "src/core/constants.js",
+        "src/core/bridge-client.js",
+        "vendor/o200k_base.js",
+        "src/core/tokens.js",
+        "src/core/ui.js",
+        "src/adapters/chatgpt.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://grok.com/*"],
+      "js": ["src/injected/bridge-grok.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://grok.com/*"],
+      "css": ["src/styles.css"],
+      "js": [
+        "src/core/constants.js",
+        "src/core/bridge-client.js",
+        "vendor/o200k_base.js",
+        "src/core/tokens.js",
+        "src/core/ui.js",
+        "src/adapters/grok.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://gemini.google.com/*"],
+      "js": ["src/injected/bridge-gemini.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://gemini.google.com/*"],
+      "css": ["src/styles.css"],
+      "js": [
+        "src/core/constants.js",
+        "src/core/bridge-client.js",
+        "vendor/o200k_base.js",
+        "src/core/tokens.js",
+        "src/core/ui.js",
+        "src/adapters/gemini.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.perplexity.ai/*", "https://perplexity.ai/*"],
+      "js": ["src/injected/bridge-perplexity.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.perplexity.ai/*", "https://perplexity.ai/*"],
+      "css": ["src/styles.css"],
+      "js": [
+        "src/core/constants.js",
+        "src/core/bridge-client.js",
+        "vendor/o200k_base.js",
+        "src/core/tokens.js",
+        "src/core/ui.js",
+        "src/adapters/perplexity.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+
+  "web_accessible_resources": [
+    {
+      "resources": ["src/injected/bridge-claude.js"],
+      "matches": ["https://claude.ai/*"]
+    },
+    {
+      "resources": ["src/injected/bridge-chatgpt.js"],
+      "matches": ["https://chatgpt.com/*"]
+    },
+    {
+      "resources": ["src/injected/bridge-grok.js"],
+      "matches": ["https://grok.com/*"]
+    },
+    {
+      "resources": ["src/injected/bridge-gemini.js"],
+      "matches": ["https://gemini.google.com/*"]
+    },
+    {
+      "resources": ["src/injected/bridge-perplexity.js"],
+      "matches": ["https://www.perplexity.ai/*", "https://perplexity.ai/*"]
+    }
+  ]
+}

@@ -1,0 +1,431 @@
+/* ============================================================
+   AI Limit Checker — Premium Glassmorphism Widget
+   All classes prefixed .alc- to avoid host-page conflicts
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* ── Widget Root ───────────────────────────────────────────── */
+.alc-widget {
+  position: fixed;
+  bottom: 88px;
+  right: 18px;
+  z-index: 2147483647;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+  user-select: none;
+  pointer-events: auto;
+  /* Isolate from host page transforms */
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PILL (collapsed state)
+   ══════════════════════════════════════════════════════════════ */
+.alc-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px 6px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+
+  /* Deep frosted glass */
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(255, 255, 255, 0.03) 100%
+  ), rgba(8, 8, 14, 0.80);
+
+  backdrop-filter: blur(28px) saturate(200%) brightness(1.05);
+  -webkit-backdrop-filter: blur(28px) saturate(200%) brightness(1.05);
+
+  /* Layered borders + platform glow */
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    0 0 0 1px rgba(var(--alc-accent-rgb, 99, 102, 241), 0.12),
+    0 6px 24px rgba(0, 0, 0, 0.45),
+    0 2px 6px rgba(0, 0, 0, 0.30),
+    0 0 28px rgba(var(--alc-accent-rgb, 99, 102, 241), 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+
+  transition:
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+  color: #e5e7eb;
+}
+
+/* Shimmer overlay — appears on hover */
+.alc-pill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.07) 50%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.alc-pill:hover::before { opacity: 1; }
+
+.alc-pill:hover {
+  transform: translateY(-2px) scale(1.01);
+  border-color: rgba(255, 255, 255, 0.20);
+  box-shadow:
+    0 0 0 1px rgba(var(--alc-accent-rgb, 99, 102, 241), 0.20),
+    0 10px 36px rgba(0, 0, 0, 0.50),
+    0 4px 12px rgba(0, 0, 0, 0.30),
+    0 0 40px rgba(var(--alc-accent-rgb, 99, 102, 241), 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+}
+
+.alc-pill:active { transform: translateY(0) scale(0.99); }
+
+/* ── Glowing status dot ─────────────────────────────────── */
+.alc-dot {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--alc-accent, #6366f1);
+  box-shadow:
+    0 0 0 2px rgba(var(--alc-accent-rgb, 99, 102, 241), 0.25),
+    0 0 8px rgba(var(--alc-accent-rgb, 99, 102, 241), 0.60);
+  animation: alc-dot-pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes alc-dot-pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 2px rgba(var(--alc-accent-rgb),0.25), 0 0 8px rgba(var(--alc-accent-rgb),0.60); }
+  50%       { opacity: 0.75; box-shadow: 0 0 0 3px rgba(var(--alc-accent-rgb),0.15), 0 0 14px rgba(var(--alc-accent-rgb),0.35); }
+}
+
+.alc-pill-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  color: var(--alc-accent, #6366f1);
+  text-shadow: 0 0 12px rgba(var(--alc-accent-rgb, 99, 102, 241), 0.4);
+}
+
+.alc-pill-tokens {
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(229, 231, 235, 0.65);
+}
+
+.alc-pill-bar-wrap {
+  display: flex;
+  align-items: center;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PANEL (expanded state)
+   ══════════════════════════════════════════════════════════════ */
+.alc-panel {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 0;
+  min-width: 232px;
+  max-width: 288px;
+  border-radius: 16px;
+  overflow: hidden;
+  transform-origin: bottom right;
+  transition:
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.18s ease;
+  color: #e5e7eb;
+
+  /* Deeper frosted glass than pill */
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.02) 60%,
+    rgba(var(--alc-accent-rgb, 99, 102, 241), 0.04) 100%
+  ), rgba(6, 6, 11, 0.88);
+
+  backdrop-filter: blur(40px) saturate(220%) brightness(1.04);
+  -webkit-backdrop-filter: blur(40px) saturate(220%) brightness(1.04);
+
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow:
+    0 0 0 1px rgba(var(--alc-accent-rgb, 99, 102, 241), 0.08),
+    0 24px 64px rgba(0, 0, 0, 0.55),
+    0 8px 24px rgba(0, 0, 0, 0.35),
+    0 0 60px rgba(var(--alc-accent-rgb, 99, 102, 241), 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    inset 1px 0 0 rgba(255, 255, 255, 0.04);
+}
+
+/* Top-left specular highlight */
+.alc-panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 60%;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.25), transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Subtle inner glow at bottom matching platform color */
+.alc-panel::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 60px;
+  background: radial-gradient(ellipse at 50% 100%, rgba(var(--alc-accent-rgb, 99, 102, 241), 0.08), transparent 70%);
+  pointer-events: none;
+}
+
+.alc-panel.alc-hidden {
+  transform: scale(0.88) translateY(6px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── Panel Header ─────────────────────────────────────────── */
+.alc-panel-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 13px 9px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    transparent 100%
+  );
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.alc-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--alc-accent, #6366f1);
+  text-shadow: 0 0 16px rgba(var(--alc-accent-rgb, 99, 102, 241), 0.5);
+}
+
+.alc-panel-close {
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.30);
+  transition: color 0.15s;
+  padding: 2px;
+}
+.alc-panel-close:hover { color: rgba(255, 255, 255, 0.75); }
+
+/* ── Panel Body ───────────────────────────────────────────── */
+.alc-panel-body {
+  position: relative;
+  z-index: 2;
+  padding: 11px 13px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ── Stat Row ─────────────────────────────────────────────── */
+.alc-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.alc-row-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.alc-row-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.alc-row-value {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.alc-row-sub {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.38);
+}
+
+/* ── Progress Bars ────────────────────────────────────────── */
+.alc-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: visible;
+  position: relative;
+}
+
+.alc-bar__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(var(--alc-accent-rgb, 99, 102, 241), 0.7),
+    var(--alc-accent, #6366f1)
+  );
+  box-shadow: 0 0 6px rgba(var(--alc-accent-rgb, 99, 102, 241), 0.45);
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.alc-bar__fill.alc-warn {
+  background: linear-gradient(90deg, rgba(251,146,60,0.7), #f59e0b);
+  box-shadow: 0 0 6px rgba(245, 158, 11, 0.45);
+}
+
+.alc-bar__fill.alc-critical {
+  background: linear-gradient(90deg, rgba(248,113,113,0.7), #ef4444);
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.55);
+}
+
+/* Time marker */
+.alc-bar__marker {
+  position: absolute;
+  top: -2px;
+  width: 2px;
+  height: 9px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.55);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Mini inline bar (in pill) */
+.alc-bar--mini {
+  display: inline-block;
+  width: 38px;
+  height: 3px;
+  border-radius: 999px;
+  vertical-align: middle;
+  background: rgba(255, 255, 255, 0.10);
+  position: relative;
+  overflow: hidden;
+}
+
+.alc-bar--mini .alc-bar__fill {
+  position: absolute;
+  top: 0; left: 0;
+  height: 100%;
+}
+
+/* ── Divider ──────────────────────────────────────────────── */
+.alc-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+  margin: 1px 0;
+}
+
+/* ── Model Tag ────────────────────────────────────────────── */
+.alc-model-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 5px;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.50);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* ── Cache Badge ──────────────────────────────────────────── */
+.alc-cache-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  background: rgba(var(--alc-accent-rgb, 99, 102, 241), 0.12);
+  color: var(--alc-accent, #6366f1);
+  border: 1px solid rgba(var(--alc-accent-rgb, 99, 102, 241), 0.22);
+  box-shadow: 0 0 10px rgba(var(--alc-accent-rgb, 99, 102, 241), 0.12);
+}
+
+/* ── Rate Limit Alert ─────────────────────────────────────── */
+.alc-limit-alert {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 500;
+  background: rgba(239, 68, 68, 0.10);
+  border: 1px solid rgba(239, 68, 68, 0.22);
+  color: #f87171;
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.08);
+}
+
+/* ── Refresh Button ───────────────────────────────────────── */
+.alc-refresh {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 0;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.30);
+  transition: color 0.15s, background 0.15s;
+}
+
+.alc-refresh:hover {
+  color: rgba(255, 255, 255, 0.70);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.alc-refresh.alc-spinning svg,
+.alc-refresh.alc-spinning .alc-icon-refresh {
+  animation: alc-spin 0.7s linear infinite;
+}
+
+@keyframes alc-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ── Utilities ────────────────────────────────────────────── */
+.alc-hidden { display: none !important; }
+.alc-muted  { opacity: 0.45; }
+
+.alc-bold {
+  font-weight: 700;
+  color: #f9fafb;
+}
