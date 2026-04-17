@@ -128,6 +128,22 @@
   align-items: center;
 }
 
+.alc-pill-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  line-height: 1;
+  min-width: 10px;
+}
+
+.alc-pill-chevron svg {
+  width: 16px;
+  height: 16px;
+  transform: scale(0.8);
+  transform-origin: center;
+}
+
 /* ══════════════════════════════════════════════════════════════
    PANEL (expanded state)
    ══════════════════════════════════════════════════════════════ */

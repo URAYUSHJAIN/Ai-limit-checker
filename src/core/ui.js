@@ -39,6 +39,8 @@
 	const ICON_REFRESH = `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M23 20v-6h-6"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>`;
 	const ICON_CLOSE   = `✕`;
 	const ICON_LOCK    = `🔒`;
+	const ICON_CHEVRON_UP = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-up-icon lucide-chevron-up"><path d="m18 15-6-6-6 6"/></svg>`;
+	const ICON_CHEVRON_DOWN = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down-icon lucide-chevron-down"><path d="m6 9 6 6 6-6"/></svg>`;
 
 	// ── Widget ────────────────────────────────────────────────────
 	class LimitWidget {
@@ -102,15 +104,27 @@
 		_buildPill() {
 			const pill = document.createElement('div');
 			pill.className = 'alc-pill';
+			pill.setAttribute('role', 'button');
+			pill.setAttribute('tabindex', '0');
+			pill.setAttribute('aria-expanded', 'false');
+			pill.setAttribute('aria-label', 'Toggle usage details');
 			pill.innerHTML = `
 				<span class="alc-dot"></span>
 				<span class="alc-pill-label">${this.cfg.name || this.platform}</span>
-				<span class="alc-pill-tokens alc-muted" data-ref="pillTokens">—</span>
+				<span class="alc-pill-tokens" data-ref="pillTokens"></span>
 				<span class="alc-pill-bar-wrap" data-ref="pillBarWrap"></span>
+				<span class="alc-pill-chevron alc-muted" data-ref="pillChevron" aria-hidden="true">${ICON_CHEVRON_DOWN}</span>
 			`;
 			pill.addEventListener('click', () => this._togglePanel());
+			pill.addEventListener('keydown', (e) => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					this._togglePanel();
+				}
+			});
 			this._cacheRef(pill, 'pillTokens');
 			this._cacheRef(pill, 'pillBarWrap');
+			this._cacheRef(pill, 'pillChevron');
 			return pill;
 		}
 
@@ -229,11 +243,15 @@
 		_openPanel() {
 			this._panelOpen = true;
 			this._panel.classList.remove('alc-hidden');
+			if (this._pill) this._pill.setAttribute('aria-expanded', 'true');
+			if (this._$.pillChevron) this._$.pillChevron.innerHTML = ICON_CHEVRON_UP;
 		}
 
 		_closePanel() {
 			this._panelOpen = false;
 			this._panel.classList.add('alc-hidden');
+			if (this._pill) this._pill.setAttribute('aria-expanded', 'false');
+			if (this._$.pillChevron) this._$.pillChevron.innerHTML = ICON_CHEVRON_DOWN;
 		}
 
 		// ── Public state setters ──────────────────────────────────
@@ -283,7 +301,7 @@
 			if ($.pillTokens) {
 				$.pillTokens.textContent = this.totalTokens !== null
 					? `~${fmtTokens(this.totalTokens)}`
-					: '—';
+					: '';
 			}
 
 			if ($.pillBarWrap) {
